@@ -13,6 +13,8 @@
   .bar button{background:#171d27;color:#d7dde8;border:1px solid #2a3342;border-radius:6px;
     padding:7px 14px;font-size:14px;cursor:pointer}
   .bar button:hover{border-color:#8793a6}
+  .bar button{touch-action:none;user-select:none;-webkit-user-select:none}
+  .bar button.drag{opacity:.55;border-color:#f2b84b}
   .bar button.on{background:#f2b84b;color:#1a1405;border-color:#f2b84b;font-weight:700}
   .sp{flex:1}
   .bar a{color:#8793a6;font-size:13px;text-decoration:none}
@@ -33,19 +35,62 @@ var SITES=[
     {id:'nasdaq', label:'N.alt',   url:'/nasdaq-alert.html'},
     {id:'kospialert', label:'K.alt', url:'/kospi-alert.html'},
     {id:'moneyflow', label:'돈의 이동', url:'/money-flow.html'},
-    {id:'ccr', label:'CCR', url:'/ccr.html'}
+    {id:'ccr', label:'CCR', url:'/ccr.html'},
+    {id:'auth', label:'인증현황', url:'/auth.html'}
   ];
+  // 저장된 순서(드래그로 바꾼 순서)를 적용. 새로 추가된 탭은 맨 뒤에 붙습니다
+  try{
+    var saved=JSON.parse(localStorage.getItem('hub_order')||'[]'), ord=[];
+    saved.forEach(function(id){ SITES.forEach(function(s){ if(s.id===id&&ord.indexOf(s)<0) ord.push(s); }); });
+    SITES.forEach(function(s){ if(ord.indexOf(s)<0) ord.push(s); });
+    SITES=ord;
+  }catch(e){}
   var bar=document.getElementById('bar'), sp=document.getElementById('sp');
   var f=document.getElementById('f'), openLink=document.getElementById('open');
   var cur=null, btns={};
 
   SITES.forEach(function(s){
     var b=document.createElement('button');
-    b.textContent=s.label;
+    b.textContent=s.label; b.dataset.id=s.id; b.title='드래그해서 순서 변경';
     b.addEventListener('click',function(){ select(s.id); });
     bar.insertBefore(b,sp);
     btns[s.id]=b;
   });
+
+  // 탭 드래그로 순서 변경 (마우스·터치 공통). 5px 이상 움직이면 드래그, 그 전엔 일반 클릭
+  var drag=null, moved=false;
+  function saveOrder(){
+    var ids=[].map.call(bar.querySelectorAll('button'),function(b){ return b.dataset.id; });
+    try{ localStorage.setItem('hub_order',JSON.stringify(ids)); }catch(e){}
+  }
+  bar.addEventListener('pointerdown',function(e){
+    var b=e.target.closest&&e.target.closest('button'); if(!b) return;
+    drag={b:b,x:e.clientX,y:e.clientY,on:false}; moved=false;
+    try{ b.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  bar.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    if(!drag.on){
+      if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<5) return;
+      drag.on=true; moved=true; drag.b.classList.add('drag');
+    }
+    var o=document.elementFromPoint(e.clientX,e.clientY);
+    o=o&&o.closest?o.closest('.bar button'):null;
+    if(o&&o!==drag.b&&o.parentNode===bar){
+      var r=o.getBoundingClientRect();
+      var after=(e.clientX>r.left+r.width/2)&&(Math.abs(e.clientY-(r.top+r.height/2))<r.height);
+      bar.insertBefore(drag.b, after?o.nextSibling:o);
+    }
+  });
+  function end(){
+    if(!drag) return;
+    drag.b.classList.remove('drag');
+    if(drag.on) saveOrder();
+    drag=null;
+  }
+  bar.addEventListener('pointerup',end);
+  bar.addEventListener('pointercancel',end);
+  bar.addEventListener('click',function(e){ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } },true);
 
   function find(id){
     for(var i=0;i<SITES.length;i++) if(SITES[i].id===id) return SITES[i];

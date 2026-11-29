@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backpack 인증현황</title>
+<style>
+:root{--bg:#10141b;--p:#171d27;--bd:#2a3342;--fg:#d7dde8;--mu:#8793a6;--ok:#3ecf8e;--rv:#f2b84b;--pg:#5aa9ff;--pt:#8793a6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5}
+.w{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0}h2{font-size:15px;margin:0 0 8px}
+.mu{color:var(--mu);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.t,.c{background:var(--p);border:1px solid var(--bd);border-radius:8px;padding:12px}
+.t b{display:block;font-size:28px;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:var(--p);color:var(--fg);border:1px solid var(--bd);border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:12px}
+.chips button.on{background:var(--fg);color:var(--bg)}
+.c{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.it{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.it:first-of-type{border-top:0}
+.pill{font-size:11px;border:1px solid var(--bd);border-radius:999px;padding:0 8px}
+a{color:#9db8e6}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mu);font-weight:500}
+.wrap{overflow:auto}
+</style></head><body><div class="w">
+<h1>Backpack 거래소 인증 진행 현황</h1>
+<div class="mu" id="upd">불러오는 중…</div>
+<div class="tiles" id="tiles"></div>
+<div class="chips" id="chips"></div>
+<div class="c"><h2>국가별 상세</h2><div class="grid" id="countries"></div></div>
+<div class="c"><h2>새 소식 (자동 수집 · Google News)</h2><div id="news" class="mu">—</div>
+<div class="mu" style="margin-top:6px">새 소식이 이정표에 없으면 data/auth-milestones.json 에 한 줄 추가해야 표에 반영됩니다(뉴스·변경 감지는 자동, 이정표 표는 수동).</div></div>
+<div class="c"><h2>공식 페이지 변경 감지</h2><div class="wrap"><table id="watch"></table></div></div>
+<div class="c"><h2>규모 비교 (백팩 BP 코인 대비)</h2><div class="wrap"><table id="cmp"></table></div></div>
+</div>
+<script>
+var COL={'승인':'var(--ok)','심사중':'var(--rv)','진행중':'var(--pg)','제휴':'var(--pt)'},FIL='',D=null;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function safe(u){return typeof u==='string'&&/^https:\/\//.test(u)?u:null}
+function link(t,u){var s=safe(u);if(!s)return document.createTextNode(t);var a=el('a','',t);a.href=s;a.target='_blank';a.rel='noopener';return a}
+function money(v){return v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+(v/1e6).toFixed(1)+'M'}
+function xf(v,b){var m=v/b;return '×'+(m<10?m.toFixed(2):m.toFixed(1))}
+function render(){
+ var ms=D.milestones.slice().sort(function(a,b){return a.date<b.date?1:-1});
+ var cnt={};ms.forEach(function(r){cnt[r.status]=(cnt[r.status]||0)+1});
+ var ctry=new Set(ms.map(function(r){return r.country})).size;
+ var tl=document.getElementById('tiles');tl.replaceChildren();
+ [['진출 국가·지역',ctry,''],['승인·인가',cnt['승인']||0,'승인'],['심사중',cnt['심사중']||0,'심사중'],['진행중',cnt['진행중']||0,'진행중'],['제휴',cnt['제휴']||0,'제휴']].forEach(function(x){
+  var t=el('div','t');var l=el('div','mu');if(x[2]){var d=el('i','dot');d.style.background=COL[x[2]];l.appendChild(d)}l.appendChild(document.createTextNode(x[0]));t.append(l,el('b','',x[1]));tl.appendChild(t)});
+ var ch=document.getElementById('chips');ch.replaceChildren();
+ ['','승인','심사중','진행중','제휴'].forEach(function(s){var b=el('button',FIL===s?'on':'',s||'전체');b.onclick=function(){FIL=s;render()};ch.appendChild(b)});
+ var rows=ms.filter(function(r){return !FIL||r.status===FIL}),g={};
+ rows.forEach(function(r){(g[r.country]=g[r.country]||[]).push(r)});
+ var cs=document.getElementById('countries');cs.replaceChildren();
+ Object.keys(g).sort(function(a,b){return g[a][0].date<g[b][0].date?1:-1}).forEach(function(k){
+  var c=el('div','t');c.appendChild(el('b','',k)).style.fontSize='15px';
+  g[k].forEach(function(r){var i=el('div','it');i.appendChild(el('div','mu',r.date_label));var b=el('div');
+   var p=el('span','pill');var d=el('i','dot');d.style.background=COL[r.status]||'var(--pt)';p.append(d,document.createTextNode(r.status));
+   b.append(p,el('div','',r.item),el('div','mu',r.regulator+' · '+r.entity),el('div','mu',r.note));
+   var s=el('div','mu');s.appendChild(link('출처: '+r.source_name,r.source_url));b.appendChild(s);i.appendChild(b);c.appendChild(i)});
+  cs.appendChild(c)});
+ var nw=document.getElementById('news');nw.replaceChildren();
+ (D.news||[]).forEach(function(n){var d=el('div','',null);d.style.padding='3px 0';d.append(document.createTextNode(n.date+' · '),link(n.title,n.url),document.createTextNode(' — '+(n.source||'')));nw.appendChild(d)});
+ if(!(D.news||[]).length)nw.textContent='수집된 소식 없음';
+ var wt=document.getElementById('watch');wt.replaceChildren();
+ var h=el('tr');['페이지','확인일','변경 감지'].forEach(function(x){h.appendChild(el('th','',x))});wt.appendChild(h);
+ (D.watch||[]).forEach(function(w){var tr=el('tr'),a=el('td');a.appendChild(link(w.name,w.url));
+  tr.append(a,el('td','',w.checked||'—'),el('td','',!w.ok?'확인 실패':(w.changed_at?'⚠ '+w.changed_at+' 변경됨':'변경 없음')));wt.appendChild(tr)});
+ var m=(D.market||{}).bp,ct=document.getElementById('cmp');ct.replaceChildren();
+ if(m){var hh=el('tr');['대상','기준','금액','시총 대비','FDV 대비'].forEach(function(x){hh.appendChild(el('th','',x))});ct.appendChild(hh);
+  var list=[['백팩 BP 코인','시총/FDV',m.mcap,'기준','기준'],['백팩 FDV','FDV',m.fdv,'','']];
+  var S=D.stocks||{};
+  if(S.coinbase)list.push(['코인베이스','상장 시총',S.coinbase.value]);
+  if(S.gemini)list.push(['제미니','상장 시총',S.gemini.value]);
+  if((D.market.cro))list.push(['크립토닷컴 코인(CRO)','코인 시총',D.market.cro.mcap]);
+  list.forEach(function(r,i){var tr=el('tr');if(i===1)return;
+   tr.append(el('td','',r[0]),el('td','',r[1]),el('td','',money(r[2])),el('td','',i===0?'기준':xf(r[2],m.mcap)),el('td','',i===0?'기준':xf(r[2],m.fdv)));ct.appendChild(tr)});
+  var n=el('tr'),td=el('td','mu','BP 현재가 $'+m.price.toFixed(2)+' · 시총 '+money(m.mcap)+' · FDV '+money(m.fdv)+' · 24h '+(m.chg24>=0?'+':'')+(m.chg24||0).toFixed(1)+'%');td.colSpan=5;n.appendChild(td);ct.appendChild(n)}
+ document.getElementById('upd').textContent='자동 갱신: '+(D.updated||'—')+' (GitHub Actions, 매일 1회)';
+}
+fetch('data/auth.json?'+Date.now()).then(function(r){return r.json()}).then(function(d){D=d;render()}).catch(function(){document.getElementById('upd').textContent='데이터를 불러오지 못했어요'});
+</script></body></html>
