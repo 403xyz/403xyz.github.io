@@ -42,15 +42,15 @@ def money(v):
 
 
 def cg_markets(prev):
-    d = jget("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=backpack,cronos")
+    d = jget("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=backpack,crypto-com-chain")
     m = {r["id"]: r for r in d}
     out = {}
     if "backpack" in m:
         b = m["backpack"]
         out["bp"] = {"price": b["current_price"], "mcap": b["market_cap"], "fdv": b["fully_diluted_valuation"],
                      "chg24": b["price_change_percentage_24h"]}
-    if "cronos" in m:
-        out["cro"] = {"mcap": m["cronos"]["market_cap"]}
+    if "crypto-com-chain" in m:
+        out["cro"] = {"mcap": m["crypto-com-chain"]["market_cap"]}
     return out
 
 
