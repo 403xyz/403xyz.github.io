@@ -87,7 +87,7 @@ function init(j){
   $('upd').textContent='마지막 갱신 '+(isNaN(u)?j.updated:u.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (한국시간)')+' · 하루 1번 자동 갱신 · 야후 파이낸스 일봉(섹터는 배당 포함)';
   S.forEach(function(s){on[s.id]=!!DEFAULT_ON[s.id]});
   ['sumbox','chartbox','hmbox','rkbox'].forEach(function(i){$(i).style.display='block'});
-  summary();heat();rank();buildTools();setRange('5Y');draw();
+  summary();heat();rank();buildTools();setRange('5Y');resize();
 }
 
 function endDay(){return Math.max.apply(null,S.map(function(s){return s.d[s.d.length-1]}))}
@@ -208,6 +208,7 @@ cv.addEventListener('pointerup',function(){drag=null});
 cv.addEventListener('pointerleave',function(){hover=null;drag=null;draw()});
 cv.addEventListener('dblclick',function(){setRange(rangeKey);draw()});
 setTimeout(resize,0);
+if(window.ResizeObserver)new ResizeObserver(function(){if(W!==cv.clientWidth||H!==cv.clientHeight)resize()}).observe(cv);
 })();
 </script>
 </body>

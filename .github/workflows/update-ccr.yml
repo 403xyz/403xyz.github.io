@@ -1,0 +1,35 @@
+name: Update CCR
+
+on:
+  schedule:
+    - cron: "45 23 * * *"   # 매일 1번 (UTC 23:45 = 한국 08:45)
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/update_ccr.py
+      - .github/workflows/update-ccr.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ccr
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch data
+        run: python scripts/update_ccr.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ccr.json
+          git commit -m "update ccr" || echo "no changes"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
