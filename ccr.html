@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto currency report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;800&display=swap">
+<style>
+/* 신문형 1페이지 (공두일보 양식): 마스트헤드 → 핵심 → 지표 → 이슈 → 일정 → 투자의견 */
+:root{--bg:#fff;--fg:#17181a;--muted:#6b6e74;--line:#d9dadd;--soft:#f4f4f2;--ink:#1c1d20;--ink-fg:#fff;--red:#c8102e;--blue:#1f5fbf;--green:#1d7a3e;--amber:#d99a00;--amber-fg:#17181a;--serif:"Noto Serif KR",Georgia,serif;--sans:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121315;--fg:#ececee;--muted:#9a9da4;--line:#2e3034;--soft:#1b1c1f;--ink:#000;--red:#ff5a6e;--blue:#6aa2ff;--green:#4fc27a;--amber:#f2b632;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121315;--fg:#ececee;--muted:#9a9da4;--line:#2e3034;--soft:#1b1c1f;--ink:#000;--red:#ff5a6e;--blue:#6aa2ff;--green:#4fc27a;--amber:#f2b632;color-scheme:dark}
+html{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14.5px;line-height:1.55}
+*{box-sizing:border-box}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+.num,.kpi,table{font-variant-numeric:tabular-nums}
+.mast{border-bottom:3px solid var(--fg);padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.mast .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--red);font-weight:700}
+.mast h1{font-family:var(--serif);font-weight:800;font-size:clamp(28px,6vw,42px);line-height:1.15;margin:4px 0 0;text-wrap:balance}
+.mast h1 a{text-decoration:none;border-bottom:2px solid var(--red)}
+.mast h1 a:hover{color:var(--red)}
+.mast h1 a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.meta{text-align:right;font-size:13px;display:flex;flex-direction:column;align-items:flex-end}
+.sub{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:-10px}
+.sub b{color:var(--fg)}
+.hero{border:1px solid var(--ink)}
+.hero .top{background:var(--ink);color:var(--ink-fg);padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
+.tag{background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;flex:none;margin-top:3px}
+.hero .top p{margin:0;font-family:var(--serif);font-size:clamp(17px,2.6vw,20px);font-weight:700;line-height:1.45}
+.hero ol{list-style:none;margin:0;padding:14px 18px;display:grid;gap:6px}
+.hero li{display:flex;gap:8px}.hero li span{color:var(--red);font-weight:700}
+.hero .h3{font-size:12px;font-weight:700;color:var(--muted);padding:12px 18px 0;letter-spacing:.06em}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line)}
+.kpi div{padding:12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.kpi div:nth-child(5n){border-right:0}
+.kpi div:nth-child(n+6){background:var(--soft);border-bottom:0}
+.kpi small{display:block;font-size:11.5px;color:var(--muted)}
+.kpi strong{display:block;font-size:19px;font-weight:700;margin:2px 0}
+.kpi em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.up{color:var(--red)}.dn{color:var(--blue)}
+.note{font-size:11.5px;color:var(--muted);margin-top:-14px}
+h2{font-family:var(--serif);font-size:20px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--fg)}
+.top10{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:28px;list-style:none;margin:0;padding:0}
+.item{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+.item .n{font-family:var(--serif);color:var(--red);font-size:22px;font-weight:800;width:28px;flex:none}
+.pill{font-size:11px;font-weight:700;padding:1px 6px;border:1px solid currentColor;flex:none}
+.good{color:var(--red)}.bad{color:var(--blue)}
+.cps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cp{border:1px solid var(--line);padding:10px}
+.cp b{display:block;font-size:13px;color:var(--red)}.cp span{font-size:13px}
+.watch{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.w{border:1px solid var(--line);display:grid;grid-template-columns:56px minmax(0,1fr);min-width:0}
+.w:first-child{border-color:var(--ink)}
+.w .rk{background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:12px 4px;border-right:1px solid var(--line)}
+.w:first-child .rk{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+.w .rk b{font-family:var(--serif);font-size:26px;font-weight:800;color:var(--red);line-height:1}
+.w .bd{padding:12px 14px;display:grid;gap:6px;min-width:0}
+.w .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.w h3{margin:0;font-family:var(--serif);font-size:17px;font-weight:800}
+.w .stat{font-size:13px;font-weight:700}
+.w ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13.5px}
+.w .x{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.w .x b{color:var(--fg)}
+footer{font-size:12px;color:var(--muted);border-top:3px solid var(--fg);padding-top:10px;display:grid;gap:6px}
+footer ul{margin:0;padding-left:18px;display:grid;gap:2px}
+@media (max-width:720px){
+ .kpi{grid-template-columns:repeat(2,1fr)}
+ .kpi div{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+ .kpi div:nth-child(2n){border-right:0!important}
+ .top10{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
+ .cps{grid-template-columns:repeat(2,1fr)}
+ .meta{align-items:flex-start;text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div>
+      <div class="eyebrow">CRYPTO DAILY STRATEGY</div>
+      <h1><a href="https://namu.wiki/w/%EC%95%94%ED%98%B8%ED%99%94%ED%8F%90" target="_blank" rel="noopener">Crypto currency</a> report</h1>
+    </div>
+    <div class="meta"><b>2026년 11월 26일 (목) 10시 40분</b><span style="color:var(--muted)">KST · 시세 CoinGecko</span></div>
+  </header>
+
+  <div class="sub"><span><b>Bitcoin (BTC)</b> · 암호화폐 시장 전체</span><span>관점: 일일 · 주간</span><span>기준: 11/26 10:39 KST 시세 · ETF 11/24 · 공포탐욕 11/26 · 환율 11/25 종가·11/26 개장 · 주간 11/19~11/26</span></div>
+
+  <section>
+    <h2>관심사 TOP5 · X 화제 이슈</h2>
+    <ol class="watch">
+      <li class="w">
+        <div class="rk"><b>1</b></div>
+        <div class="bd">
+          <div class="hd"><h3>Backpack</h3><span class="stat up">BP $0.862 ▲4.0% (24h) · 7일 -15.6% (11/26 10:39)</span></div>
+          <ul>
+            <li>BP 시총 $2.16억(유통 25%), 완전희석가치 $8.62억, 24h 거래량 $408만 (11/26). 사상 최고가 $1.65 대비 -48%. CFTC 승인 직후 11/17 $1.25까지 30% 넘게 올랐다가 11/24 $0.80대로 되돌림 (DL News·CoinMarketCap).</li>
+            <li>CFTC 이중 승인: TLD Clearing 청산소(DCO) 등록 11/13, TLD Markets 거래소(DCM) 지정 11/16, 선물중개업(FCM) 승인 11/18. 미국 이용자 대상 24시간 레버리지 무기한선물을 준비 중이며 아직 대기자 명단 단계 (11/24 기준).</li>
+            <li>Backpack Securities 토큰화 증권 누적 온체인 거래량 $100억 돌파(회사 발표), 주간 거래량 $13억 신기록·점유율 32% (11/23). 독립 데이터 확인은 아직.</li>
+            <li>Ondo의 DeFi 책임자가 Backpack의 Anthropic 토큰화 주식(ANT) 워시트레이딩 의혹을 제기 (11/23). Backpack과 발행사 Sunrise는 차익거래라고 반박, 조작은 입증되지 않았다.</li>
+          </ul>
+          <div class="x"><b>X 화제:</b> CFTC DCM·DCO 승인과 BP 급등이 "미국 규제 파생상품 진출"로 공유된 뒤, ANT 워시트레이딩 의혹 제기와 Backpack 측 반박이 맞붙었다. CoinMarketCap은 BP 관련 최근 소셜 대화량은 적고 반응은 엇갈린다고 정리했다(11/25).</div>
+        </div>
+      </li>
+      <li class="w">
+        <div class="rk"><b>2</b></div>
+        <div class="bd">
+          <div class="hd"><h3>원/달러 환율</h3><span class="stat up">1,343.2원 (11/25 마감 ▲0.8원) · 11/26 개장 1,344.0원</span></div>
+          <ul>
+            <li>11/25 서울 외환시장 1,343.2원 마감(▲0.8원). 11/24는 1,342.4원(▼3.5원)으로, 엔비디아 불확실성 완화로 1,338원까지 밀렸다가 글로벌 달러 강세로 1,348원까지 오른 뒤 수출업체 매도·외국인 주식 순매수에 상단이 막혔다 (KB Think 11/25).</li>
+            <li>11/26 개장 1,344.0원(▲0.8원, 토큰포스트). 같은 날 한국은행이 기준금리를 0.25%p 올려 3.25%로 인상, 예상과 부합. 물가 전망 2026년 2.7%·2027년 2.4% (11/26).</li>
+            <li>상승 압력: 미국 USTR 신규 관세안(베트남 최대 35%, 인도 최대 25%, EU 15%) 발표(11/25)와 기술주 급락에 따른 위험회피. KB는 관세를 새 원화 약세 요인으로 꼽았다.</li>
+            <li>하단: 월말 수출업체 달러 매도. 삼성전자 외국인 배당 지급 전 달러 매수 수요는 변수. KB 예상 범위 1,336~1,349원, 달러지수 103.82 (11/25).</li>
+          </ul>
+          <div class="x"><b>체크:</b> 환율은 1,340원대 초반에서 거의 움직이지 않아, 원화 기준 코인 시세도 달러 시세와 같은 방향으로 움직인다. BTC 1주 -4%가 그대로 원화 손익에 반영되는 구간.</div>
+        </div>
+      </li>
+      <li class="w">
+        <div class="rk"><b>3</b></div>
+        <div class="bd">
+          <div class="hd"><h3>Variational · $VAR</h3><span class="stat up">거래량 2위 $28.9억 · 미결제약정 3위 $6.03억 (11/25)</span></div>
+          <ul>
+            <li>24h 거래량 $28.9억으로 2위(점유율 14%), 미결제약정 $6.03억으로 3위(4.6%), 7일 거래량 $158.3억 (11/25, Castle Labs). 1위 Hyperliquid 거래량 $106.3억·미결제약정 $88.1억. 11/15 대비 거래량 순위 5위 → 2위, 미결제약정은 $7.01억 → $6.03억.</li>
+            <li>시리즈B $1.1억 유치, 기업가치 $15억 (Bain Capital Crypto 주도, Dragonfly·Peak XV 참여, 11/16 발표). 단순 계산 시 32% 에어드롭 풀 약 $4.8억, 포인트당 약 $47 (BeInCrypto/KuCoin 11/19, 예측 아님).</li>
+            <li>배분: 에어드롭 32%(TGE 시 전량 언락), 재단 18%, 팀·투자자 50%(12개월 락). 포인트 장외 시세 $30~40선(11월). 11/6 비공식 장외 데스크에서 USDC 약 $51만 유출 사고.</li>
+            <li>TGE는 4분기 중, 날짜 공지 없음(11/26 기준). 공개 메인넷은 11/11 오픈, 주간 포인트 배포는 4분기 말까지로 문서에 명시.</li>
+          </ul>
+          <div class="x"><b>X 화제:</b> Variational의 시리즈B 발표 게시물(11/18)과 "$15억 가치 기준 포인트당 $47" 계산이 함께 공유된다. 공식 "$VAR Tokenomics and TGE Timing" 게시물이 TGE 시점 논의의 기준으로 계속 인용된다.</div>
+        </div>
+      </li>
+      <li class="w">
+        <div class="rk"><b>4</b></div>
+        <div class="bd">
+          <div class="hd"><h3>크립토 뉴스</h3><span class="stat up">BTC $60,607 ▲2.2% (11/26 10:39) · 1주 -4.0% · 공포탐욕 13</span></div>
+          <ul>
+            <li>가격·청산: 11/21 바이낸스 기준 저점 $55,130. 11/23 젠슨 황 엔비디아 CEO 복귀로 $64K까지 반등했다가 11/24 $60K 하회, 11/25 미 개장 전 $58K 아래. 11/20 BTC 롱 청산 약 $4.95억 (CoinGlass). 11/26 $60.6K로 회복, ETH $1,696.</li>
+            <li>거시: 11/25 미국 10월 근원 PCE 연 3.3%(9월 3.1%), 헤드라인 3.8%. 같은 날 USTR 신규 관세안. 12/8~9 FOMC에서 0.25%p 인상이 거의 확실시(CoinDesk 11/24), 2년물 4.7%, 달러는 2025년 3월 이후 최강.</li>
+            <li>자금 흐름: 현물 BTC ETF 11/24 -$2.31억(IBIT -$1.75억)으로 6거래일 연속 유출, 11월 누적 -$49.4억으로 출시 후 월간 최대 (이전 기록 6월 $45억). CoinShares CEO "올해 AI ETF엔 $200억 유입, 비트코인 펀드는 거의 0" (11/26).</li>
+            <li>기업·디파이: Galaxy Research가 "6월에 약세장 끝" 주장 철회, 바닥 신호 13개 중 2개만 충족, "일봉 $58,525 하회 시 더 낮은 바닥" (11/26). Sky 공동창업자, stUSDS 출금 제한 해소 협상 중·11/27까지 업데이트 약속 (11/26).</li>
+          </ul>
+          <div class="x"><b>X 화제:</b> Galaxy Alex Thorn의 약세장 종료 철회와 $58,525 기준선이 온체인 계정(Lookonchain 등)을 통해 퍼졌고, Sky Rune Christensen의 "개인 대출이 출금 제한 원인 중 하나" 인정이 논쟁거리다. "AI ETF엔 돈이 몰리고 BTC ETF는 빠진다"는 대비도 공유된다.</div>
+        </div>
+      </li>
+      <li class="w">
+        <div class="rk"><b>5</b></div>
+        <div class="bd">
+          <div class="hd"><h3>해킹</h3><span class="stat dn">Chainflip 약 $1,260만 유출 (11/21) · 반환 발표 없음</span></div>
+          <ul>
+            <li>Chainflip: 검증자용 외부 네트워킹 라이브러리의 메모리 버그로 키 조각을 확보해 150개 중 100개 임계치를 넘긴 뒤 BTC·ETH·USDC·USDT 약 $1,260만 유출. 스테이블코인은 ETH로 바꿔 Tornado Cash로 이동. 10% 현상금 제안 기한(11/23) 경과, 동결·보상 발표 없음 (Halborn).</li>
+            <li>비트코인 해시레이트 탈취: 암호화되지 않은 Stratum V1 연결을 노려 11/20 채굴장 1,000곳 이상, 최대 1.9 EH/s를 빼돌림 (Braiins 11/25 공개). 공격은 진행 중, Stratum V2·TLS 전환 권고.</li>
+            <li>바이낸스(10/29, 약 $63억): 미 법무부 $27억 이상 동결(11/12), 바이낸스 전액 자체 보전. ADGM $65억 세계 동결명령(11/18). 11/17 이후 약 488,000 ETH(약 $8.6억) 세탁 이동, 약 $23.5억이 연루 지갑에 남음 (Elliptic 11/20).</li>
+            <li>Optimizely 가입 절차 취약점으로 HSBC·BBC·Ledger 등 178곳 사이트에 지갑 주소 바꿔치기 코드 삽입 (11/16), 확인 피해 약 $7,040. RISC Zero는 심각한 증명 위조 취약점 패치, 3.1.0 업그레이드·증명 재생성 요구 (11/26).</li>
+          </ul>
+          <div class="x"><b>X 화제:</b> Chainflip의 10% 현상금 제안과 기한 경과 소식, Braiins의 "Stratum V2로 전환하라" 권고가 공유되고, Lookonchain이 해시레이트 탈취 규모(1.9 EH/s)를 속보로 전파했다.</div>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <p class="note">X는 직접 수집이 막혀 있어, X에서 공유·인용된 뉴스와 공식 발표를 기준으로 정리했다. 투자의견이 아닌 정보 정리다.</p>
+
+  <section class="hero">
+    <div class="top"><span class="tag">핵심</span><p>비트코인이 $55K 저점에서 $60K대로 반등했지만 현물 ETF 11월 유출은 -$49억으로 역대 최대다. 미 관세안·근원 PCE 3.3%·한은 금리 인상이 겹치며 공포탐욕은 13에 머물고, 이번 주 금요일(11/27) $68억 옵션 만기와 12/8~9 FOMC가 다음 고비다.</p></div>
+    <div class="h3">오늘 꼭 알아야 할 3줄</div>
+    <ol>
+      <li><span>①</span>비트코인 $60,607 (+2.2%, 24h · 11/26 10:39). 1주 전(약 $63,100) 대비 -4.0%, 사상 최고가 대비 -52.0%, 200일 평균(약 $71,900)보다 15.7% 아래. 11/21 저점 $55,130.</li>
+      <li><span>②</span>미국 현물 BTC ETF 11/24 -$2.31억(IBIT -$1.75억)으로 6거래일 연속 유출, 6일 누적 약 -$26억, 11월 누적 -$49.4억 (Farside·Forbes).</li>
+      <li><span>③</span>공포탐욕 13(극단적 공포, 전일 11 · 1주 전 11 · 11/26). 한은 기준금리 3.25%로 인상(11/26). 11/26 미국 추수감사절 휴장, 11/27 Deribit BTC 옵션 만기 약 $68억(맥스페인 $73K).</li>
+    </ol>
+  </section>
+
+  <section class="kpi num" aria-label="주요 지표">
+    <div><small>BTC 현재가 (11/26 10:39)</small><strong>$60,607</strong><em class="up">▲ 2.22% (24h)</em></div>
+    <div><small>사상 최고가 (25/10/6)</small><strong>$126,210</strong><em>ATH</em></div>
+    <div><small>고점 대비 하락률</small><strong class="dn">-52.0%</strong><em>약세장 구간</em></div>
+    <div><small>200일 평균 (추정)</small><strong>~$71,900</strong><em class="dn">현재가 -15.7% 아래</em></div>
+    <div><small>SC 연말 목표</small><strong>$100,000</strong><em class="up">괴리 +65.0%</em></div>
+    <div><small>BP · Backpack (11/26)</small><strong>$0.862</strong><em class="up">▲ 4.00% (24h)</em></div>
+    <div><small>공포탐욕 (11/26)</small><strong>13</strong><em>극단적 공포 · 1주 전 11</em></div>
+    <div><small>원/달러 (11/25 15:30)</small><strong>1,343.2원</strong><em class="up">▲ 0.8원 · 11/26 개장 1,344.0원</em></div>
+    <div><small>전체 시가총액 (11/26)</small><strong>$2.10T</strong><em class="dn">▼ 1.08% (24h)</em></div>
+    <div><small>현물 BTC ETF (11/24)</small><strong class="dn">-$2.31억</strong><em>6거래일 연속 유출</em></div>
+  </section>
+  <p class="note">암호화폐에는 PER·증권사 목표주가가 없어 저점 지표는 BTC 200일 평균(CoinGecko 1년 시세 약 3일 간격 표본으로 직접 계산한 근사치, 11/26), 목표가는 스탠다드차타드의 2026년 말 BTC 목표($100K)로 대체했다. 번스타인은 연말 $125K, 씨티 $113K. 공포탐욕은 Alternative.me 암호화폐 지수(11/26). ETF는 Farside 기준 최근 확인된 11/24 수치(11/25 수치는 작성 시점 미확인). 원/달러는 11/25 서울 외환시장 종가 기준.</p>
+
+  <section>
+    <h2>TOP10 이슈</h2>
+    <ul class="top10">
+      <li class="item"><span class="n">1</span><span class="pill bad">악재</span><span>현물 BTC ETF 11월 누적 -$49.4억, 출시 후 월간 최대 (11/24)</span></li>
+      <li class="item"><span class="n">2</span><span class="pill bad">악재</span><span>BTC 저점 $55,130, 11/25 다시 $58K 하회 (11/21~25)</span></li>
+      <li class="item"><span class="n">3</span><span class="pill bad">악재</span><span>미 USTR 신규 관세안·근원 PCE 3.3% (11/25)</span></li>
+      <li class="item"><span class="n">4</span><span class="pill bad">악재</span><span>한국은행 기준금리 3.25%로 0.25%p 인상 (11/26)</span></li>
+      <li class="item"><span class="n">5</span><span class="pill bad">악재</span><span>Galaxy "약세장 종료" 주장 철회, 바닥 신호 2/13 (11/26)</span></li>
+      <li class="item"><span class="n">6</span><span class="pill bad">악재</span><span>Sky stUSDS 출금 제한, 공동창업자 대출 논란 (11/23~26)</span></li>
+      <li class="item"><span class="n">7</span><span class="pill bad">악재</span><span>Chainflip 해킹 약 $1,260만, 반환 없음 (11/21)</span></li>
+      <li class="item"><span class="n">8</span><span class="pill good">호재</span><span>CFTC, Backpack 거래소(DCM) 지정·FCM 승인 (11/16·18)</span></li>
+      <li class="item"><span class="n">9</span><span class="pill good">호재</span><span>Variational 시리즈B $1.1억, 기업가치 $15억 (11/16)</span></li>
+      <li class="item"><span class="n">10</span><span class="pill good">호재</span><span>Backpack 토큰화 증권 누적 거래량 $100억 돌파 (11/23)</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>체크포인트</h2>
+    <div class="cps">
+      <div class="cp"><b>11/26 (목, 현지)</b><span>미국 추수감사절 휴장 · ETF 자금 흐름 하루 공백</span></div>
+      <div class="cp"><b>11/27 (금) 17:00</b><span>Deribit BTC 옵션 만기 약 $68억(112,323 BTC), 맥스페인 $73K</span></div>
+      <div class="cp"><b>11/27 (금)</b><span>Sky stUSDS 출금 제한 해소안 업데이트 약속일</span></div>
+      <div class="cp"><b>12/8~9 (현지)</b><span>FOMC · 0.25%p 인상 여부</span></div>
+      <div class="cp"><b>4분기 중</b><span>Variational $VAR TGE(날짜 미정) · Backpack 미국 무기한선물 출시 대기</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <ul>
+      <li><a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko — 시세·시가총액·200일 평균 (11/26 10:39)</a></li>
+      <li><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Alternative.me — 공포탐욕지수 (11/26)</a></li>
+      <li><a href="https://coinpaper.com/39374/bitcoin-et-fs-lose-2-6-billion-in-six-days-as-btc-struggles-below-60-k" target="_blank" rel="noopener">Coinpaper — 현물 BTC ETF 6거래일 -$26억, 11/24 -$2.31억 (Farside)</a></li>
+      <li><a href="https://www.forbes.com/sites/murtuza-merchant/2026/11/25/bitcoin-etf-outflows-near-5-billion-as-tariffs-hit-what-to-do-now/" target="_blank" rel="noopener">Forbes — 11월 ETF 유출 $49.4억, 관세 (11/25)</a></li>
+      <li><a href="https://www.okx.com/en-us/orbit/insight/93739449062976" target="_blank" rel="noopener">OKX — 현물 BTC ETF 11월 누적·연속 유출 (11/25)</a></li>
+      <li><a href="https://www.coindesk.com/daybook-us/2026/11/24/bitcoin-drops-as-november-spot-etf-outflows-increase-to-record-usd4-71-billion" target="_blank" rel="noopener">CoinDesk — BTC $60K 하회, IBIT -$5.09억, 12월 인상 전망 (11/24)</a></li>
+      <li><a href="https://crypto.news/bitcoin-price-us-tariffs-core-pce-nov-25-2026/" target="_blank" rel="noopener">crypto.news — 관세안·근원 PCE 3.3%, BTC $58K (11/25)</a></li>
+      <li><a href="https://cryptoticker.io/en/bitcoin-options-expiry-november-27-2026-puts-40000/" target="_blank" rel="noopener">CryptoTicker — 11/27 옵션 만기 $68억, 맥스페인 $73K</a></li>
+      <li><a href="https://lookonchain.com/feeds/84242" target="_blank" rel="noopener">Lookonchain — Galaxy 약세장 종료 철회 (11/26)</a></li>
+      <li><a href="https://lookonchain.com/feeds/84243" target="_blank" rel="noopener">Lookonchain — 한국은행 기준금리 3.25% (11/26)</a></li>
+      <li><a href="https://www.panewslab.com/en/articles/01a21564-65f6-75ee-9d84-dc087b714d8c" target="_blank" rel="noopener">PANews — CoinShares CEO, AI ETF $200억 vs BTC 펀드 (11/26)</a></li>
+      <li><a href="https://www.panewslab.com/en/articles/01a21574-fcdb-7493-9f36-163c365b9694" target="_blank" rel="noopener">PANews — Sky stUSDS 출금 제한 해소 협상 (11/26)</a></li>
+      <li><a href="https://view.asiae.co.kr/article/2026112515363125699" target="_blank" rel="noopener">아시아경제 — 11/25 원·달러 1,343.2원 마감</a></li>
+      <li><a href="https://www.fnnews.com/news/202611251544208293" target="_blank" rel="noopener">파이낸셜뉴스 — 11/25 원·달러 0.8원 오른 1,343.2원</a></li>
+      <li><a href="https://www.tokenpost.kr/news/insights/444610" target="_blank" rel="noopener">토큰포스트 — 달러-원 1,344.0원 출발</a></li>
+      <li><a href="https://kbthink.com/investment/fx/daily/261125.html" target="_blank" rel="noopener">KB Think — 11/25 환율 동향·전망 (1,336~1,349원)</a></li>
+      <li><a href="https://www.halborn.com/blog/post/explained-the-chainflip-hack-november-2026" target="_blank" rel="noopener">Halborn — Chainflip 해킹 $1,260만 (11월)</a></li>
+      <li><a href="https://theblock.co/news/ecosystems/2026-11-25-bitcoin-miners-hit-hashrate-hijacking-attack-exploiting-unencrypted-connections-446723" target="_blank" rel="noopener">The Block — 비트코인 해시레이트 탈취 공격 (11/25)</a></li>
+      <li><a href="https://neuralwired.com/2026/11/23/binance-hack-2026-recovery-laundering/" target="_blank" rel="noopener">NeuralWired — 바이낸스 해킹 동결·세탁 현황 (11/23)</a></li>
+      <li><a href="https://www.coindesk.com/tech/2026/11/17/hackers-planted-crypto-stealing-code-on-178-organizations-sites-including-hsbc-bbc-and-ledger" target="_blank" rel="noopener">CoinDesk — Optimizely 경유 178개 사이트 악성코드 (11/17)</a></li>
+      <li><a href="https://www.panewslab.com/en/articles/01a21570-00cb-77de-8365-00922bdf7338" target="_blank" rel="noopener">PANews — RISC Zero 증명 위조 취약점 패치 (11/26)</a></li>
+      <li><a href="https://www.dlnews.com/articles/regulation/cftc-approves-backpack-to-run-derivatives-exchange-and-clearinghouse/" target="_blank" rel="noopener">DL News — CFTC, Backpack 거래소·청산소 승인 (11/24)</a></li>
+      <li><a href="https://finance.biggo.com/news/56db45d6-b4bb-4dde-bc75-ac0187179911" target="_blank" rel="noopener">BigGo Finance — BP 급등, DCO 11/13·DCM 11/16 (11/17)</a></li>
+      <li><a href="https://genfinity.io/2026/11/23/backpack-tokenized-securities-10-billion-onchain-volume-solana-neobrokerage" target="_blank" rel="noopener">Genfinity — Backpack 토큰화 증권 누적 $100억 (11/23)</a></li>
+      <li><a href="https://coinmarketcap.com/cmc-ai/backpack-exchange/latest-updates/" target="_blank" rel="noopener">CoinMarketCap — Backpack 최신 소식 (FCM·ANT 의혹·소셜, 11/25)</a></li>
+      <li><a href="https://cryptobriefing.com/backpack-bp-token-all-time-high-sec-exemption/" target="_blank" rel="noopener">Crypto Briefing — BP 사상 최고가 $1.65</a></li>
+      <li><a href="https://castlelabs.io/research/perp-dex-rankings" target="_blank" rel="noopener">Castle Labs — 무기한선물 DEX 순위 (11/25)</a></li>
+      <li><a href="https://www.kucoin.com/news/flash/variational-airdrop-point-valuation-estimated-at-47-after-1-5b-valuation-raise" target="_blank" rel="noopener">KuCoin/BeInCrypto — Variational 시리즈B $15억 가치, 포인트 $47 (11/19)</a></li>
+      <li><a href="https://www.ickweb3.com/blog/variational-airdrop" target="_blank" rel="noopener">ickweb3 — Variational $VAR 토크노믹스·TGE (11/13 갱신)</a></li>
+      <li><a href="https://x.com/variational_io/status/2102929439063765192" target="_blank" rel="noopener">X @variational_io — $VAR Tokenomics and TGE Timing</a></li>
+      <li><a href="https://247wallst.com/investing/cryptocurrency/2026/10/06/citi-standard-chartered-and-bernstein-all-cut-their-bitcoin-targets-in-2026-citi-sees-113000-standard-chartered-100000-and-bernstein-125000/" target="_blank" rel="noopener">24/7 Wall St. — 씨티 $113K·SC $100K·번스타인 $125K</a></li>
+      <li><a href="https://cointelegraph.com/news/standard-chartered-100k-bitcoin-2026-prediction-low" target="_blank" rel="noopener">Cointelegraph — 스탠다드차타드 $100K 목표</a></li>
+      <li><a href="https://www.kucoin.com/news/flash/bitcoin-s-126-210-all-time-high-turns-one-year-old" target="_blank" rel="noopener">KuCoin — BTC 사상 최고가 $126,210</a></li>
+    </ul>
+    <div>참고용 · 투자 권유 아님</div>
+  </footer>
+</div>
+</body>
+</html>
