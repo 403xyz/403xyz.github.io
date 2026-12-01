@@ -37,14 +37,15 @@ var SITES=[
     {id:'moneyflow', label:'돈의 이동', url:'/money-flow.html'},
     {id:'research', label:'리서치K', url:'/research.html'},
     {id:'researchn', label:'리서치N', url:'/research.html?m=n'},
+    {id:'pairs', label:'페어', url:'/pairs.html'},
     {id:'ccr', label:'CCR', url:'/ccr.html'},
     {id:'auth', label:'인증현황', url:'/auth.html'}
   ];
-  // 저장된 순서(드래그로 바꾼 순서)를 적용. 새로 추가된 탭은 맨 뒤에 붙습니다
+  // 저장된 순서(드래그로 바꾼 순서)를 적용. 새로 추가된 탭은 목록상 바로 앞 탭 옆에 붙습니다
   try{
     var saved=JSON.parse(localStorage.getItem('hub_order')||'[]'), ord=[];
     saved.forEach(function(id){ SITES.forEach(function(s){ if(s.id===id&&ord.indexOf(s)<0) ord.push(s); }); });
-    SITES.forEach(function(s){ if(ord.indexOf(s)<0) ord.push(s); });
+    SITES.forEach(function(s,i){ if(ord.indexOf(s)>=0) return; var p=i>0?ord.indexOf(SITES[i-1]):-1; if(p>=0) ord.splice(p+1,0,s); else ord.push(s); });
     SITES=ord;
   }catch(e){}
   var bar=document.getElementById('bar'), sp=document.getElementById('sp');
