@@ -35,6 +35,10 @@ th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
 .hm td{border:2px solid var(--panel);border-radius:4px;min-width:54px}.hm td:first-child{border:0;min-width:110px}
 .grp td{color:var(--muted);font-size:12px;padding-top:10px;text-align:left!important;border:0}
 .p{color:var(--up)}.n{color:var(--dn)}
+.h3{font-size:14px;margin:0 0 4px;color:var(--gold)}
+.mv td:nth-child(n+2){text-align:left;white-space:normal;min-width:120px}.mv td{vertical-align:top}.mv .sm{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:2px 3px 2px 0;font-size:12px;color:var(--text)}
+.note{color:var(--muted);font-size:12px;line-height:1.55;margin-top:6px}
 #msg{color:var(--muted);padding:30px;text-align:center}
 </style>
 </head>
@@ -56,6 +60,7 @@ th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
   </div>
   <div class="box" id="hmbox" style="display:none"><h2>연도별 수익률</h2><div class="sub">빨강 상승 · 파랑 하락 · 올해는 연초 대비</div><div class="scroll"><table class="hm" id="hm"></table></div></div>
   <div class="box" id="rkbox" style="display:none"><h2>최근 자금 방향</h2><div class="sub">수익률 %, 올해 수익 순</div><div class="scroll"><table id="rk"></table></div></div>
+  <div id="stat" style="display:none;flex-direction:column;gap:12px"></div>
   <div id="msg" style="display:none"></div>
 </div>
 <script>
@@ -87,7 +92,7 @@ function init(j){
   $('upd').textContent='마지막 갱신 '+(isNaN(u)?j.updated:u.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (한국시간)')+' · 하루 1번 자동 갱신 · 야후 파이낸스 일봉(섹터는 배당 포함)';
   S.forEach(function(s){on[s.id]=!!DEFAULT_ON[s.id]});
   ['sumbox','chartbox','hmbox','rkbox'].forEach(function(i){$(i).style.display='block'});
-  summary();heat();rank();buildTools();setRange('5Y');resize();
+  summary();heat();rank();try{statInit()}catch(err){}buildTools();setRange('5Y');resize();
 }
 
 function endDay(){return Math.max.apply(null,S.map(function(s){return s.d[s.d.length-1]}))}
@@ -121,6 +126,101 @@ function rank(){
   var rows=S.map(function(s){return{n:s.name,a:ret(s,e-30),b:ret(s,e-91),c:ret(s,y0),d:ret(s,e-365)}}).sort(function(x,y){return(y.c||-999)-(x.c||-999)});
   function td(v){return'<td class="'+(v==null?'':v>=0?'p':'n')+'">'+f1(v)+'</td>'}
   $('rk').innerHTML='<tr><th>자산</th><th>1개월</th><th>3개월</th><th>올해</th><th>1년</th></tr>'+rows.map(function(r){return'<tr><td>'+r.n+'</td>'+td(r.a)+td(r.b)+td(r.c)+td(r.d)+'</tr>'}).join('');
+}
+
+
+// ===== 돈의 이동 통계 (10년 · 3개월 수익률 · 자산 쌍별 GAP) =====
+var ST={G:30,ROWS:[],TODAY:null,all:false};
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nameOf(id){for(var i=0;i<S.length;i++)if(S[i].id===id)return S[i].name;return id}
+function mEnd(t,k){var d=new Date(t*86400000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k+1,0)/86400000}
+function r3At(t){var r={};S.forEach(function(s){
+  if(s.d[s.d.length-1]<t-5)return;var a=valAt(s,t-91),b=valAt(s,t);if(a==null||b==null||a<=0)return;r[s.id]=(b/a-1)*100});return r}
+function fwdAt(t,h,e){var t2=mEnd(t,h);if(t2>e)return null;var f={};S.forEach(function(s){
+  if(s.d[s.d.length-1]<t2-5)return;var a=valAt(s,t),b=valAt(s,t2);if(a==null||b==null||a<=0)return;f[s.id]=(b/a-1)*100});return f}
+function statInit(){
+  var e=endDay(),minD=Math.min.apply(null,S.map(function(s){return s.d[0]})),d0=new Date(minD*86400000),y=d0.getUTCFullYear(),m=d0.getUTCMonth(),rows=[];
+  for(var k=0;k<200;k++){var t=Date.UTC(y,m+k+1,0)/86400000;if(t>e)break;if(t-91<minD)continue;
+    var r=r3At(t);if(Object.keys(r).length<5)continue;rows.push({t:t,r:r,f:{1:fwdAt(t,1,e),3:fwdAt(t,3,e),6:fwdAt(t,6,e)}})}
+  ST.ROWS=rows;ST.TODAY={t:e,r:r3At(e),f:{}};ST.e=e;
+  $('stat').style.display='flex';statRender();
+}
+function pct(v){return v==null?'–':'<span class="'+(v>=0?'p':'n')+'">'+f1(v)+'%</span>'}
+function stats(a){
+  if(!a.length)return null;var b=a.slice().sort(function(x,y){return x-y}),n=b.length,sum=0,w=0;
+  a.forEach(function(v){sum+=v;if(v>0)w++});var md=n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2;return{n:n,win:w/n*100,avg:sum/n,med:md}}
+function top(r,n,desc){return Object.keys(r).sort(function(a,b){return desc?r[b]-r[a]:r[a]-r[b]}).slice(0,n)}
+function tags(r,ids){return ids.map(function(i){return'<span class="tag">'+esc(nameOf(i))+' '+pct(r[i])+'</span>'}).join('')}
+
+function statRender(){
+  var G=ST.G,rows=ST.ROWS,T=ST.TODAY,h='';
+  // --- 백테스트 / 자산별 집계
+  var H=[1,3,6],B=[[],[],[],[]];H.forEach(function(){});
+  var bk=[ {n:'전체 (GAP ≥ '+G+')',lo:G,hi:1e9},{n:'GAP '+G+'~'+(G+15),lo:G,hi:G+15},{n:'GAP '+(G+15)+'~'+(G+30),lo:G+15,hi:G+30},{n:'GAP '+(G+30)+' 이상',lo:G+30,hi:1e9} ];
+  var acc=bk.map(function(){return{1:[],3:[],6:[]}}),A={},months=0,sig=0;
+  rows.forEach(function(row){
+    var ids=Object.keys(row.r),mx=-1e9,mn=1e9;ids.forEach(function(i){mx=Math.max(mx,row.r[i]);mn=Math.min(mn,row.r[i])});
+    if(mx-mn>=G){months++;}
+    for(var a=0;a<ids.length;a++)for(var b=0;b<ids.length;b++){if(a===b)continue;var i=ids[a],j=ids[b],g=row.r[i]-row.r[j];if(g<G)continue;sig++;
+      H.forEach(function(hh){var f=row.f[hh];if(!f||f[i]==null||f[j]==null)return;var sp=f[j]-f[i];bk.forEach(function(x,q){if(g>=x.lo&&g<x.hi)acc[q][hh].push(sp)})})}
+    // 자산별: 3개월 뒤 전체 평균 대비
+    var f3=row.f[3];if(!f3)return;var ks=Object.keys(f3);if(ks.length<5)return;var avg=0;ks.forEach(function(k){avg+=f3[k]});avg/=ks.length;
+    ids.forEach(function(i){if(f3[i]==null)return;var A_=A[i]=A[i]||{s:[],b:[]};var ex=f3[i]-avg;
+      if(row.r[i]-mn>=G)A_.s.push(ex);if(mx-row.r[i]>=G)A_.b.push(ex)});
+  });
+  // 1) 지금 신호
+  var ids=Object.keys(T.r),pairs=[];
+  ids.forEach(function(i){ids.forEach(function(j){var g=T.r[i]-T.r[j];if(i!==j&&g>=G)pairs.push({i:i,j:j,g:g})})});
+  pairs.sort(function(a,b){return b.g-a.g});
+  var sell={},buy={};pairs.forEach(function(p){sell[p.i]=(sell[p.i]||0)+1;buy[p.j]=(buy[p.j]||0)+1});
+  function lst(o,r){var k=Object.keys(o).sort(function(a,b){return r[b]*(r===T.r?1:1)-r[a]});return k}
+  var sk=Object.keys(sell).sort(function(a,b){return T.r[b]-T.r[a]}),bk2=Object.keys(buy).sort(function(a,b){return T.r[a]-T.r[b]});
+  h+='<div class="box"><h2>돈의 이동 통계 · 10년</h2><div class="sub">최근 3개월(91일) 수익률 기준, 두 자산의 수익률 차이 = GAP(%p). 오른 쪽을 팔고 안 오른 쪽을 사는 관점으로 10년 기록을 셉니다. 가격 움직임 기반 통계이며 투자 권유가 아닙니다.</div>'+
+   '<div class="tools" style="margin-top:8px"><span class="sub">GAP 기준</span>'+[20,30,40,50].map(function(g){return'<button data-g="'+g+'"'+(g===G?' class="on"':'')+'>'+g+'%p</button>'}).join(' ')+'<span class="sp"></span><span class="sub">기준일 '+fmtDate(T.t)+'</span></div>'+
+   '<div class="h3">① 지금 신호 (GAP ≥ '+G+')</div>';
+  if(!pairs.length)h+='<div class="sub">지금은 GAP '+G+'%p 이상 벌어진 쌍이 없습니다.</div>';
+  else{
+    h+='<div class="sum"><div class="in"><b>팔 후보 (상대적으로 강한 쪽)</b>'+sk.map(function(i){return'<span class="tag">'+esc(nameOf(i))+' '+pct(T.r[i])+' · '+sell[i]+'쌍</span>'}).join('')+'</div>'+
+       '<div class="out"><b>살 후보 (상대적으로 약한 쪽)</b>'+bk2.map(function(i){return'<span class="tag">'+esc(nameOf(i))+' '+pct(T.r[i])+' · '+buy[i]+'쌍</span>'}).join('')+'</div></div>'+
+       '<div class="scroll" style="margin-top:8px"><table><tr><th>팔 (오른 쪽)</th><th>3개월</th><th>살 (안 오른 쪽)</th><th>3개월</th><th>GAP</th></tr>'+
+       pairs.slice(0,15).map(function(p){return'<tr><td>'+esc(nameOf(p.i))+'</td><td>'+pct(T.r[p.i])+'</td><td>'+esc(nameOf(p.j))+'</td><td>'+pct(T.r[p.j])+'</td><td><b>'+p.g.toFixed(1)+'</b></td></tr>'}).join('')+'</table></div>'+
+       (pairs.length>15?'<div class="sub" style="margin-top:4px">GAP 큰 순서 15쌍만 표시 (전체 '+pairs.length+'쌍)</div>':'');
+  }
+  h+='</div>';
+  // 2) 백테스트
+  function cell(a){var s=stats(a);return s?'<td>'+s.win.toFixed(0)+'% <span class="sm">/ '+pct(s.avg)+'</span></td>':'<td>–</td>'}
+  h+='<div class="box"><h2>GAP '+G+'↑ 신호 백테스트</h2><div class="sub">매월 말, 3개월 수익률 GAP이 기준 이상인 모든 쌍에서 "오른 쪽 팔고 안 오른 쪽 산" 경우의 이후 결과. 승률 = 산 쪽이 판 쪽보다 더 오른 비율 / 뒤는 평균 초과수익(산 쪽 − 판 쪽, %p)</div>'+
+   '<div class="scroll"><table><tr><th>구간</th><th>횟수(3M)</th><th>1개월 후</th><th>3개월 후</th><th>6개월 후</th></tr>'+
+   bk.map(function(x,q){var n3=acc[q][3].length;return'<tr><td>'+x.n+'</td><td>'+n3+'</td>'+cell(acc[q][1])+cell(acc[q][3])+cell(acc[q][6])+'</tr>'}).join('')+'</table></div>'+
+   '<div class="sub" style="margin-top:6px">월말 기준 '+rows.length+'개월 · 쌍 신호 '+sig+'건. 신호는 매월 같은 자산이 반복·겹쳐 서로 독립이 아니고, BTC·천연가스처럼 변동이 큰 자산은 GAP이 자주 넘습니다.</div></div>';
+  // 3) 자산별
+  var ak=Object.keys(A).sort(function(a,b){return nameOf(a)<nameOf(b)?-1:1});
+  h+='<div class="box"><h2>종목별: 팔 쪽일 때 vs 살 쪽일 때</h2><div class="sub">GAP '+G+' 이상 쌍에서 그 종목이 오른 쪽(팔 후보)·안 오른 쪽(살 후보)이던 달 이후 3개월 수익률이 전체 자산 평균보다 얼마나 높았나(초과 %p)</div>'+
+   '<div class="scroll"><table><tr><th>종목</th><th>팔 후보였던 달</th><th>이후 3M 초과</th><th>살 후보였던 달</th><th>이후 3M 초과</th></tr>'+
+   ak.map(function(i){var a=A[i],s1=stats(a.s),b1=stats(a.b);return'<tr><td>'+esc(nameOf(i))+'</td><td>'+a.s.length+'</td><td>'+(s1?pct(s1.avg):'–')+'</td><td>'+a.b.length+'</td><td>'+(b1?pct(b1.avg):'–')+'</td></tr>'}).join('')+'</table></div>'+
+   '<div class="sub" style="margin-top:6px">팔 후보 초과가 마이너스, 살 후보 초과가 플러스면 "오른 건 쉬고 안 오른 게 따라잡는" 경향이 있던 종목입니다.</div></div>';
+  // 4) 월별 이동 이력 + 경로 순위
+  var disp=rows.slice();if(T.t>disp[disp.length-1].t)disp.push({t:T.t,r:T.r,today:1});
+  var N=3,path={},mv=[];
+  disp.forEach(function(row,k){var tp=top(row.r,N,true),bt=top(row.r,N,false),prev=k?disp[k-1]:null,out=[],inn=[];
+    if(prev){var pt=top(prev.r,N,true);out=pt.filter(function(x){return tp.indexOf(x)<0});inn=tp.filter(function(x){return pt.indexOf(x)<0});
+      if(out.length&&out.length===inn.length&&!row.today||(row.today&&out.length&&out.length===inn.length)){out.forEach(function(x){inn.forEach(function(y){var key=x+'>'+y;path[key]=(path[key]||0)+1/out.length})})}}
+    var mx=Math.max.apply(null,Object.keys(row.r).map(function(i){return row.r[i]})),mn=Math.min.apply(null,Object.keys(row.r).map(function(i){return row.r[i]}));
+    mv.push({row:row,tp:tp,bt:bt,out:out,inn:inn,gap:mx-mn})});
+  var pk=Object.keys(path).sort(function(a,b){return path[b]-path[a]}).slice(0,12),tot=0;Object.keys(path).forEach(function(k){tot+=path[k]});
+  h+='<div class="box"><h2>가장 흔한 이동 경로 (10년)</h2><div class="sub">월말마다 3개월 강한 곳 Top3에서 빠진 종목 → 새로 들어온 종목. 동시에 여러 개가 바뀌면 횟수를 나눠 셈</div>'+
+   '<div class="scroll"><table><tr><th>이동 경로 (돈이 빠진 곳 → 들어간 곳)</th><th>횟수</th></tr>'+
+   pk.map(function(k){var p=k.split('>');return'<tr><td>'+esc(nameOf(p[0]))+' → '+esc(nameOf(p[1]))+'</td><td>'+path[k].toFixed(1)+'</td></tr>'}).join('')+'</table></div>'+
+   '<div class="sub" style="margin-top:4px">총 '+tot.toFixed(0)+'회 이동 집계</div></div>';
+  var show=ST.all?mv.slice().reverse():mv.slice(-24).reverse();
+  h+='<div class="box"><h2>월별 돈의 이동 이력</h2><div class="sub">월말(맨 위는 오늘) 3개월 수익률 강한 곳 Top3 / 약한 곳 Bottom3, 전월 대비 Top3 변화. GAP = 최강 − 최약</div>'+
+   '<div class="tools" style="margin-top:6px"><button id="mvall">'+(ST.all?'최근 24개월만':'10년 전체 보기')+'</button></div>'+
+   '<div class="scroll"><table class="mv"><tr><th>날짜</th><th>강한 곳</th><th>약한 곳</th><th>이동 (빠짐 → 올라옴)</th><th>GAP</th></tr>'+
+   show.map(function(m){var o=m.out.length?m.out.map(function(i){return esc(nameOf(i))}).join(', ')+' → '+m.inn.map(function(i){return esc(nameOf(i))}).join(', '):'<span class="sm">변화 없음</span>';
+     return'<tr><td>'+(m.row.today?'오늘':fmtDate(m.row.t).slice(0,7))+'</td><td>'+tags(m.row.r,m.tp)+'</td><td>'+tags(m.row.r,m.bt)+'</td><td>'+o+'</td><td'+(m.gap>=G?' style="color:var(--gold);font-weight:700"':'')+'>'+m.gap.toFixed(0)+'</td></tr>'}).join('')+'</table></div></div>';
+  $('stat').innerHTML=h;
+  var bs=$('stat').querySelectorAll('button[data-g]');for(var q=0;q<bs.length;q++)bs[q].onclick=function(){ST.G=+this.getAttribute('data-g');statRender()};
+  var ma=$('mvall');if(ma)ma.onclick=function(){ST.all=!ST.all;statRender()};
 }
 
 function buildTools(){
