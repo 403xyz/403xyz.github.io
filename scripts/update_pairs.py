@@ -177,6 +177,8 @@ def analyze(name_a, code_a, name_b, code_b, sa, sb):
             raise ValueError("계산값이 유효하지 않음")
 
     reasons = []
+    if not (beta > 0 and b1 > 0 and b2 > 0):
+        reasons.append("β가 0 이하(전·후반 포함)")
     if not (eg_p < P_MAX):
         reasons.append("공적분 p≥%.2f" % P_MAX)
     if hl is None or not (HL_MIN <= hl <= HL_MAX):
