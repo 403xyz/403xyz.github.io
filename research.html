@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>리서치</title>
+<title>리서치K</title>
 <style>
 :root{--bg:#10141b;--panel:#171d27;--line:#2a3342;--text:#d7dde8;--muted:#8793a6;--gold:#f2b84b;--up:#e5484d;--dn:#4c8dff}
 *{box-sizing:border-box}
@@ -45,6 +45,10 @@ a{color:#8fb4ff;text-decoration:none}a:hover{text-decoration:underline}
 <script>
 (function(){
   var view=document.getElementById('view'), arch=document.getElementById('arch');
+  // ?m=n 이면 나스닥(리서치N), 아니면 국내(리서치K)
+  var MODE=(new URLSearchParams(location.search).get('m')==='n')?'n':'k';
+  var BASE=MODE==='n'?'/data/research-n/':'/data/research/';
+  document.title=MODE==='n'?'리서치N':'리서치K';
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function safeUrl(u){return /^https?:\/\//i.test(u)?u:null;}
   function ul(items,cls){var u=el('ul',cls);(items||[]).forEach(function(t){u.appendChild(el('li',null,t));});return u;}
@@ -108,13 +112,13 @@ a{color:#8fb4ff;text-decoration:none}a:hover{text-decoration:underline}
 
   function load(id){
     Array.prototype.forEach.call(arch.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.id===id);});
-    fetch('/data/research/'+encodeURIComponent(id)+'.json?v='+Date.now()).then(function(r){
+    fetch(BASE+encodeURIComponent(id)+'.json?v='+Date.now()).then(function(r){
       if(!r.ok)throw new Error(r.status);return r.json();
     }).then(render).catch(function(){view.textContent='';view.appendChild(el('div','err','리포트를 불러오지 못했어요.'));});
     try{history.replaceState(null,'','#'+id);}catch(e){}
   }
 
-  fetch('/data/research/index.json?v='+Date.now()).then(function(r){return r.json();}).then(function(j){
+  fetch(BASE+'index.json?v='+Date.now()).then(function(r){return r.json();}).then(function(j){
     var list=(j.reports||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
     list.forEach(function(r){
       var b=el('button',null,'#'+r.no+' '+r.date.slice(5).replace('-','/'));
