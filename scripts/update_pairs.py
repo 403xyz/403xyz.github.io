@@ -1,8 +1,8 @@
 """통계적 차익거래(페어 트레이딩) 스캐너.
-- 국내 10쌍(pykrx, 실패 시 야후 .KS 대체) / 해외 10쌍(야후 수정종가) 일봉 최근 2년
+- 국내 10쌍(pykrx, 실패 시 야후 .KS 대체) / 해외 10쌍(야후 수정종가) / 코인 20쌍(야후 -USD 일봉) 일봉 최근 2년
 - 쌍마다: 로그가격 OLS(β) -> 스프레드 -> ADF, Engle-Granger 공적분, OU 반감기, 60일 z, 롤링상관, β 안정성
-- 결과: data/pairs-kr.json, data/pairs-us.json  (사이트 pairs.html 이 읽음)
-- 사용법: python scripts/update_pairs.py [kr|us|all]
+- 결과: data/pairs-kr.json, data/pairs-us.json, data/pairs-coin.json  (사이트 pairs.html 이 읽음)
+- 사용법: python scripts/update_pairs.py [kr|us|coin|all]
 - GitHub Actions 에서 하루 1번씩 실행. Claude·내 PC 필요 없음. 키·토큰 사용 없음.
 - 데이터가 너무 많이 실패하면 기존 파일을 건드리지 않음.
 """
@@ -58,6 +58,31 @@ US_PAIRS = [
     ("AMAT", "AMAT", "LRCX", "LRCX", ""),
     ("T", "T", "VZ", "VZ", ""),
     ("LMT", "LMT", "NOC", "NOC", ""),
+]
+
+# 코인 20쌍(야후 -USD 일봉, 24시간 거래라 주말 포함). 코드는 야후 티커.
+COIN_NOTE = "선물·마진 거래소에서 숏 가능 여부·펀딩비 확인 필요"
+COIN_PAIRS = [
+    ("BTC", "BTC-USD", "ETH", "ETH-USD", COIN_NOTE),
+    ("SOL", "SOL-USD", "AVAX", "AVAX-USD", COIN_NOTE),
+    ("XRP", "XRP-USD", "XLM", "XLM-USD", COIN_NOTE),
+    ("ADA", "ADA-USD", "DOT", "DOT-USD", COIN_NOTE),
+    ("LTC", "LTC-USD", "BCH", "BCH-USD", COIN_NOTE),
+    ("DOGE", "DOGE-USD", "SHIB", "SHIB-USD", COIN_NOTE),
+    ("LINK", "LINK-USD", "AAVE", "AAVE-USD", COIN_NOTE),
+    ("ATOM", "ATOM-USD", "NEAR", "NEAR-USD", COIN_NOTE),
+    ("ETC", "ETC-USD", "XMR", "XMR-USD", COIN_NOTE),
+    ("FIL", "FIL-USD", "ICP", "ICP-USD", COIN_NOTE),
+    ("ALGO", "ALGO-USD", "HBAR", "HBAR-USD", COIN_NOTE),
+    ("VET", "VET-USD", "XTZ", "XTZ-USD", COIN_NOTE),
+    ("TRX", "TRX-USD", "BNB", "BNB-USD", COIN_NOTE),
+    ("UNI", "UNI7083-USD", "MKR", "MKR-USD", COIN_NOTE),
+    ("CRV", "CRV-USD", "LDO", "LDO-USD", COIN_NOTE),
+    ("APT", "APT21794-USD", "SUI", "SUI20947-USD", COIN_NOTE),
+    ("OP", "OP11840-USD", "ARB", "ARB11841-USD", COIN_NOTE),
+    ("ETH", "ETH-USD", "SOL", "SOL-USD", COIN_NOTE),
+    ("BNB", "BNB-USD", "ETH", "ETH-USD", COIN_NOTE),
+    ("INJ", "INJ-USD", "NEAR", "NEAR-USD", COIN_NOTE),
 ]
 
 
@@ -144,6 +169,12 @@ def half_life(spread):
     return float(-math.log(2) / math.log(phi))
 
 
+def _px(v):
+    """차트 저장용 가격 반올림. 1 이상은 소수 2자리, 1 미만(SHIB 등)은 유효숫자 6자리."""
+    v = float(v)
+    return round(v, 2) if v >= 1 else float("%.6g" % v)
+
+
 def analyze(name_a, code_a, name_b, code_b, sa, sb):
     from statsmodels.tsa.stattools import adfuller, coint
 
@@ -202,8 +233,8 @@ def analyze(name_a, code_a, name_b, code_b, sa, sb):
     ztail = z.iloc[-CHART_DAYS:]
     chart = {
         "d": [d.strftime("%Y-%m-%d") for d in tail.index],
-        "a": [round(float(v), 2) for v in tail["a"]],
-        "b": [round(float(v), 2) for v in tail["b"]],
+        "a": [_px(v) for v in tail["a"]],
+        "b": [_px(v) for v in tail["b"]],
         "z": [None if (v is None or not np.isfinite(v)) else round(float(v), 3) for v in ztail],
     }
     return {
@@ -229,7 +260,7 @@ def analyze(name_a, code_a, name_b, code_b, sa, sb):
 
 
 def run_market(market):
-    pairs = KR_PAIRS if market == "kr" else US_PAIRS
+    pairs = {"kr": KR_PAIRS, "us": US_PAIRS, "coin": COIN_PAIRS}[market]
     out_pairs, sources, ok_n = [], set(), 0
     for na, ca, nb, cb, note in pairs:
         print("[%s] %s - %s" % (market, na, nb))
@@ -257,12 +288,12 @@ def run_market(market):
 
 def main():
     arg = (sys.argv[1] if len(sys.argv) > 1 else "all").lower()
-    markets = ["kr", "us"] if arg == "all" else [arg]
+    markets = ["kr", "us", "coin"] if arg == "all" else [arg]
     os.makedirs("data", exist_ok=True)
     failed = False
     for m in markets:
-        if m not in ("kr", "us"):
-            print("사용법: update_pairs.py [kr|us|all]")
+        if m not in ("kr", "us", "coin"):
+            print("사용법: update_pairs.py [kr|us|coin|all]")
             sys.exit(2)
         result, ok_n, total = run_market(m)
         if ok_n / float(total) < MIN_OK_RATIO:

@@ -52,6 +52,7 @@ canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair;background:#
   <div class="row">
     <button id="mk-kr" class="on">국내 10쌍</button>
     <button id="mk-us">해외 10쌍</button>
+    <button id="mk-coin">코인 20쌍</button>
     <span class="sp"></span>
     <button id="f-go">진입</button>
     <button id="f-cand" class="on">후보</button>
@@ -76,7 +77,11 @@ canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair;background:#
 
   function fmt(n,d){return (n==null||!isFinite(n))?'-':Number(n).toFixed(d);}
   function pct(n){return (n>=0?'+':'')+n.toFixed(2)+'%';}
-  function fmtPrice(v){return MK==='kr'?Math.round(v).toLocaleString('ko-KR'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function fmtPrice(v){
+    if(MK==='kr')return Math.round(v).toLocaleString('ko-KR');
+    if(MK==='coin'&&Math.abs(v)<1){return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:Math.abs(v)<0.001?8:Math.abs(v)<0.1?5:4});}
+    return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
 
   /* ---------- 데이터 ---------- */
   function load(m){
@@ -390,7 +395,7 @@ canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair;background:#
   /* ---------- 상단 버튼 ---------- */
   function setMk(m){
     MK=m; selIdx=null; CH=null;
-    $('mk-kr').className=m==='kr'?'on':''; $('mk-us').className=m==='us'?'on':'';
+    $('mk-kr').className=m==='kr'?'on':''; $('mk-us').className=m==='us'?'on':''; $('mk-coin').className=m==='coin'?'on':'';
     $('detail').style.display='none';
     renderMeta(); renderTable();
     load(m).then(function(){
@@ -406,11 +411,12 @@ canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair;background:#
   }
   $('mk-kr').addEventListener('click',function(){setMk('kr');});
   $('mk-us').addEventListener('click',function(){setMk('us');});
+  $('mk-coin').addEventListener('click',function(){setMk('coin');});
   $('f-go').addEventListener('click',function(){setFilter('go');});
   $('f-cand').addEventListener('click',function(){setFilter('cand');});
   $('f-all').addEventListener('click',function(){setFilter('all');});
 
-  $('disc').textContent='개인 열람용 참고 자료이며 투자 권유가 아니에요. β·공적분은 최근 약 2년 전체 구간으로 한 번에 추정한 값이라(표본 내 추정) 실제 진입 시점의 값과 다를 수 있고, 미리 고른 20쌍 중 일부가 우연히 통과할 수 있으며(다중검정), 공적분 판정은 β를 추정한 스프레드에 ADF를 쓰면 낙관적이라 Engle-Granger p를 표에 쓰고 ADF p는 상세 카드에만 보여줘요. 그리고 거래비용·슬리피지·대주(차입) 수수료·배당락은 반영하지 않았어요. 국내 개인의 공매도는 제도상 가능해졌지만 증권사 대주 가능 종목·물량이 제한적이라 직접 확인이 필요해요.';
+  $('disc').textContent='개인 열람용 참고 자료이며 투자 권유가 아니에요. β·공적분은 최근 약 2년 전체 구간으로 한 번에 추정한 값이라(표본 내 추정) 실제 진입 시점의 값과 다를 수 있고, 미리 고른 쌍 중 일부가 우연히 통과할 수 있으며(다중검정), 공적분 판정은 β를 추정한 스프레드에 ADF를 쓰면 낙관적이라 Engle-Granger p를 표에 쓰고 ADF p는 상세 카드에만 보여줘요. 그리고 거래비용·슬리피지·대주(차입) 수수료·배당락은 반영하지 않았어요. 국내 개인의 공매도는 제도상 가능해졌지만 증권사 대주 가능 종목·물량이 제한적이라 직접 확인이 필요해요. 코인은 야후 -USD 일봉(24시간·주말 포함, 거래소별 가격 차이 있음)이고 숏은 선물·마진 거래소의 펀딩비·청산 위험을 따로 확인해야 해요.';
 
   setMk('kr');
 })();

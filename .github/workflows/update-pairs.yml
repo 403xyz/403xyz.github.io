@@ -4,10 +4,11 @@ on:
   schedule:
     - cron: "30 7 * * 1-5"    # 국내 장마감 후 (UTC 07:30 = 한국 16:30)
     - cron: "30 22 * * 1-5"   # 미국 장마감 후 (UTC 22:30 = 미 동부 17:30/18:30)
+    - cron: "10 0 * * *"      # 코인 매일 (UTC 00:10 = 한국 09:10)
   workflow_dispatch:
     inputs:
       market:
-        description: "kr / us / all"
+        description: "kr / us / coin / all"
         default: "all"
   push:
     paths:
@@ -46,9 +47,9 @@ jobs:
         run: |
           MKT=all
           if [ "$EVENT" = "schedule" ]; then
-            if [ "$SCHED" = "30 7 * * 1-5" ]; then MKT=kr; else MKT=us; fi
+            if [ "$SCHED" = "30 7 * * 1-5" ]; then MKT=kr; elif [ "$SCHED" = "10 0 * * *" ]; then MKT=coin; else MKT=us; fi
           elif [ "$EVENT" = "workflow_dispatch" ]; then
-            case "$INPUT_MKT" in kr|us|all) MKT="$INPUT_MKT" ;; esac
+            case "$INPUT_MKT" in kr|us|coin|all) MKT="$INPUT_MKT" ;; esac
           fi
           echo "mkt=$MKT" >> "$GITHUB_OUTPUT"
       - name: Run scanner
