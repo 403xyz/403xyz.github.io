@@ -66,7 +66,7 @@ th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
 <script>
 (function(){
 var COLORS={BTC:'#f7931a',GOLD:'#e6c200',SILVER:'#b4bcc8',WTI:'#8b5a2b',BRENT:'#c47f3a',NG:'#3fb7c9',COPPER:'#d9733a',SPY:'#9aa4b5',
-XLK:'#2fbf71',XLF:'#4c8dff',XLV:'#e05fa5',XLY:'#a97cf0',XLP:'#7bd34f',XLE:'#e5484d',XLI:'#f2b84b',XLB:'#6ec1a5',XLU:'#5d7cff',XLRE:'#c98f6b',XLC:'#ff8fa3'};
+XLK:'#2fbf71',XLF:'#4c8dff',XLV:'#e05fa5',XLY:'#a97cf0',XLP:'#7bd34f',XLE:'#e5484d',XLI:'#f2b84b',XLB:'#6ec1a5',XLU:'#5d7cff',XLRE:'#c98f6b',XLC:'#ff8fa3',ETH:'#627eea',SOL:'#14f195',XRP:'#9aa4b5',BNB:'#f3ba2f',DOGE:'#c2a633',ADA:'#3468d1'};
 var DEFAULT_ON={BTC:1,GOLD:1,BRENT:1,SPY:1,XLK:1,XLE:1,XLP:1,XLV:1};
 var $=function(i){return document.getElementById(i)};
 var S=[],on={},mode='pct',rangeKey='5Y',view=null,full=null,hover=null;
@@ -110,9 +110,9 @@ function heat(){
   function yend(s,y){return valAt(s,Date.UTC(y,11,31)/86400000)}
   function col(v){if(v==null)return'';var a=Math.min(Math.abs(v)/60,1)*.8+.08;return'background:color-mix(in srgb,'+(v>=0?'var(--up)':'var(--dn)')+' '+Math.round(a*100)+'%,var(--panel));'}
   var h='<tr><th></th>'+ys.map(function(y){return'<th>'+y+(y===y1?' YTD':'')+'</th>'}).join('')+'</tr>',g='';
-  ['asset','index','sector'].forEach(function(grp){
+  ['asset','coin','index','sector'].forEach(function(grp){
     var list=S.filter(function(s){return s.group===grp});if(!list.length)return;
-    h+='<tr class="grp"><td colspan="'+(ys.length+1)+'">'+({asset:'자산',index:'지수',sector:'미국 섹터'}[grp])+'</td></tr>';
+    h+='<tr class="grp"><td colspan="'+(ys.length+1)+'">'+({asset:'자산',coin:'코인',index:'지수',sector:'미국 섹터'}[grp])+'</td></tr>';
     list.forEach(function(s){
       h+='<tr><td>'+s.name+'</td>'+ys.map(function(y){
         var a=yend(s,y-1),b=y===y1?last(s):yend(s,y),v=(a&&b)?(b/a-1)*100:null;
