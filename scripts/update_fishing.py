@@ -34,6 +34,7 @@ def api_url(date, page, search=""):
 
 def fetch_one(q):
     """실패하면 3번까지 재시도. 끝내 실패하면 None."""
+    last = None
     for wait in (0, 3, 10, 20):
         if wait:
             time.sleep(wait)

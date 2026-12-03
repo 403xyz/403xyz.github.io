@@ -222,7 +222,7 @@ const badge=pin?('<span class="badge'+(closed?'':' open')+'">'+esc(closed?(o.sta
 const fishTags=o.fish.split(',').filter(Boolean).map(x=>'<span class="tag'+(FISH.some(f=>f.re.test(x))?' f':'')+'">'+esc(x)+'</span>').join('');
 const methodTag=o.method?('<span class="tag">'+esc(o.method.split(',').slice(0,3).join('·'))+'</span>'):'';
 const dots=Array.from({length:Math.min(o.cap,30)},(_,i)=>'<i class="'+(i<o.remain?'on':'')+'"></i>').join('');
-const url='https://www.sunsang24.com/ship/list/?ship_no='+o.shipNo+'&sdate='+o.date;
+const url='https://www.sunsang24.com/ship/list/?ship_no='+encodeURIComponent(o.shipNo)+'&sdate='+encodeURIComponent(o.date);
 const el=document.createElement('article');el.className='boat'+(pin?' pin':'')+(closed?' closed':'');
 el.innerHTML='<div class="time">'+(unk?'문의':esc(o.st))+'<small>'+(unk?'시간 미정':'~ '+esc(o.et))+'</small></div>\n<div class="info"><div class="name">'+esc(o.name)+badge+'</div><div class="port">'+esc(o.area)+' · '+esc(o.port)+'</div><div class="tags">'+fishTags+methodTag+'</div></div>\n<div class="seat"><div class="remain'+(low?' low':'')+'"><b>'+o.remain+'</b> / '+o.cap+'석</div><div class="gauge" aria-hidden="true">'+dots+'</div>\n<div class="price">'+fmtPrice(o.price)+' · <a class="go" href="'+url+'" target="_blank" rel="noopener">'+(closed?'일정 보기':'예약하기')+'</a></div></div>';
 return el}
