@@ -137,7 +137,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.6}
 <div class="list" id="list"></div>
 <footer>
 물때는 서해 기준(7물때식)으로 음력에서 계산한 값입니다. 자리 수는 수집 시점 기준이라 실제와 다를 수 있으니 예약 전 선상24에서 꼭 확인하세요.<br>
-빈자리 정보는 GitHub 서버가 1시간마다 자동으로 선상24에서 가져옵니다 (PC·Claude 없이 동작).<br>
+자동 수집은 2026-12-23에 중지했습니다. 위 목록은 마지막 수집 시점 기준이며, 지금 빈자리는 <a class="go" href="https://www.sunsang24.com/ship/list/" target="_blank" rel="noopener">선상24</a>에서 확인하세요.<br>
 </footer>
 </div>
 <script>
@@ -205,7 +205,7 @@ function fmtPrice(p){return p>0?(p/10000).toLocaleString('ko-KR')+'만원':'가�
 function renderList(){const list=$('list'),sum=$('summary');list.innerHTML='';
 const f=filtered(state.day);
 const dt=new Date(state.day+'T00:00:00Z');const label=(dt.getUTCMonth()+1)+'월 '+dt.getUTCDate()+'일 ('+WD[dt.getUTCDay()]+') · '+multtae(state.day);
-if(!f){sum.innerHTML='<span>'+label+'</span>';list.innerHTML='<div class="empty">이 날짜는 아직 수집되지 않았어요.<br>서버가 1시간마다 자동으로 모아요.</div>';return}
+if(!f){sum.innerHTML='<span>'+label+'</span>';list.innerHTML='<div class="empty">이 날짜는 수집된 자료가 없어요 (자동 수집 중지).<br><a class="go" href="https://www.sunsang24.com/ship/list/" target="_blank" rel="noopener">선상24에서 보기</a></div>';return}
 const seats=f.reduce((a,o)=>a+o.remain,0);
 const doc=state.docs[state.day];const at=doc&&doc.updatedAt?new Date(doc.updatedAt):null;
 sum.innerHTML='<span>'+label+'</span><span><b>'+f.length+'</b>척</span><span>남은자리 <b>'+seats+'</b>석</span><span class="note">'+(at?'수집 '+at.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'')+'</span>';
@@ -250,7 +250,7 @@ fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new 
 if(j.error)notice('최근 수집 중 문제: '+esc(j.error),true);state.busy=false;render()})
 .catch(e=>{notice('데이터를 불러오지 못했어요 ('+esc((e&&e.message)||String(e))+'). 잠시 뒤 새로고침해 주세요.',true);state.busy=false;render()})}
 $('btnReload').onclick=load;
-load();setInterval(load,10*60e3);
+load();
 })();
 </script>
 </body></html>
